@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Masukkan target yang Anda miliki atau berwenang untuk diuji.</p>
+{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <section class="panel form-panel">
+    <div class="panel-heading form-panel-heading">
+      <div><h2>Konfigurasi audit</h2><p>Target divalidasi di backend sebelum satu permintaan pun dikirim.</p></div>
+    </div>
+    <form id="new-audit-form" method="post" action="/audits">
+      {% if error %}
+      <div class="alert alert-danger" role="alert">
+        <span class="notice-icon">{{ icon("info", 18) }}</span>
+        <p>{{ error }}</p>
+      </div>
+      {% endif %}
+
+      <div class="form-field">
+        <label for="target-url">URL website</label>
+        <input id="target-url" name="url" type="url" inputmode="url" placeholder="https://contoh.id" pattern="https?://.+" title="Masukkan URL lengkap yang diawali http:// atau https://" autocomplete="url" value="{{ submitted_url or '' }}" required>
+        <p class="field-help">Gunakan alamat lengkap dengan skema HTTP atau HTTPS. URL HTTP akan dinaikkan ke HTTPS.</p>
+      </div>
+
+      <label class="check-option" for="path-probe">
+        <input id="path-probe" name="include_path_probe" type="checkbox" value="true" {% if submitted_path_probe %}checked{% endif %}>
+        <span class="check-copy"><strong>Periksa path sensitif</strong><small>Nonaktif secara default. Mengaktifkan probe non-intrusif ke berkas umum seperti /.env dan /security.txt.</small></span>
+      </label>
+
+      <div class="authorization-note">
+        <span class="notice-icon">{{ icon("info", 18) }}</span>
+        <p>Pastikan target merupakan aset milik Anda atau Anda memiliki izin untuk mengujinya. Audit bersifat pasif dan hanya menerima tujuan publik yang diizinkan kebijakan jaringan.</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">{{ icon("plus", 18) }}<span>Mulai Audit</span></button>
+        <span class="form-status" role="status" aria-live="polite" hidden>Mengirim permintaan audit…</span>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel side-note-panel">
+    <span class="side-note-icon">{{ icon("brand", 22) }}</span>
+    <h2>Audit yang bertanggung jawab</h2>
+    <p>Gunakan hanya target yang Anda miliki atau telah mendapat izin untuk diuji.</p>
+    <div class="side-note-divider"></div>
+    <div class="side-note-row"><span>Status scanner</span><strong>Pasif</strong></div>
+    <div class="side-note-row"><span>Path probing</span><strong>Nonaktif default</strong></div>
+    <div class="side-note-row"><span>Tujuan privat</span><strong>Diblokir</strong></div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Halaman yang Anda tuju tidak tersedia.</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="empty-state">
+    <span class="empty-icon">{{ icon("info", 22) }}</span>
+    <h3>Tidak ditemukan</h3>
+    <p>Audit atau halaman yang diminta tidak ada. Kembali ke riwayat audit untuk melihat data yang tersedia.</p>
+  </div>
+</section>
+{% endblock %}

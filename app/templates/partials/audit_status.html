@@ -1,0 +1,27 @@
+{% from "macros/icons.html" import icon %}
+{% set finished = audit.status in ("completed", "failed") and audit.ai_status != "running" %}
+<div class="status-card status-{{ audit.status }}" id="audit-status" {% if not finished %}hx-get="/audits/{{ audit.id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <div class="status-card-main">
+    <span class="status-pill status-pill-{{ audit.status }}">
+      {% if audit.status == "completed" %}{{ icon("check", 14) }}
+      {% elif audit.status == "failed" %}{{ icon("warning", 14) }}
+      {% else %}<span class="status-spinner" aria-hidden="true"></span>{% endif %}
+      {{ status_labels[audit.status] }}
+    </span>
+    <p class="status-target">{{ audit.target }}</p>
+  </div>
+
+  {% if audit.status == "completed" %}
+  <div class="score-block">
+    <span class="score-value">{{ audit.score }}</span>
+    <span class="score-meta">/100 · grade {{ audit.grade }} · {{ audit.rating }}</span>
+  </div>
+  {% endif %}
+</div>
+
+{% if audit.status == "failed" %}
+<div class="alert alert-danger" role="alert">
+  <span class="notice-icon">{{ icon("warning", 18) }}</span>
+  <p>Audit gagal: {{ audit.error or "kesalahan tidak diketahui" }}</p>
+</div>
+{% endif %}

@@ -1,0 +1,68 @@
+{% from "macros/icons.html" import icon %}
+{% set ai_labels = {"idle": "Belum dijalankan", "running": "Berjalan", "done": "Selesai", "failed": "Gagal"} %}
+<section class="panel ai-panel" id="ai-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Analisis AI <span class="quiet-badge">Opsional</span></h2>
+      <p>Narasi tambahan dari data teknis. Tidak menambah atau mengubah temuan.</p>
+    </div>
+    <span class="status-pill status-pill-{{ 'completed' if audit.ai_status == 'done' else ('running' if audit.ai_status == 'running' else 'idle') }}">{{ ai_labels[audit.ai_status] }}</span>
+  </div>
+
+  {% if ai_error %}
+  <div class="alert alert-warning" role="alert">
+    <span class="notice-icon">{{ icon("warning", 18) }}</span>
+    <p>{{ ai_error }}</p>
+  </div>
+  {% endif %}
+
+  {% if audit.ai_status == "running" %}
+  <div class="ai-state-row">
+    <span class="status-spinner" aria-hidden="true"></span>
+    <p>Analisis AI sedang berjalan. Hasil teknis dan unduhan tetap tersedia.</p>
+  </div>
+  {% elif audit.ai_status == "failed" %}
+  <div class="alert alert-warning" role="alert">
+    <span class="notice-icon">{{ icon("warning", 18) }}</span>
+    <p>Analisis AI gagal: {{ audit.ai_error or "kesalahan tidak diketahui" }}. Hasil audit teknis tidak terpengaruh.</p>
+  </div>
+  {% endif %}
+
+  {% if narrative %}
+  {% if narrative.executive_summary %}
+  <div class="ai-block">
+    <h3>Ringkasan eksekutif</h3>
+    {% for paragraph in narrative.executive_summary.split("\n\n") %}
+    {% if paragraph.strip() %}<p>{{ paragraph.strip() }}</p>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if narrative.key_risks %}
+  <div class="ai-block">
+    <h3>Risiko utama</h3>
+    <ul class="plain-list">
+      {% for risk in narrative.key_risks %}<li>{{ risk }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if narrative.recommendations %}
+  <div class="ai-block">
+    <h3>Rekomendasi tambahan</h3>
+    <ul class="plain-list">
+      {% for item in narrative.recommendations %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <p class="panel-footnote">Narasi AI bersifat suplemen. Rekomendasi per-temuan di bawah berasal dari engine dan tidak bergantung pada AI.</p>
+  {% endif %}
+
+  <form class="ai-actions" method="post" action="/audits/{{ audit.id }}/ai">
+    <button class="button {{ 'button-secondary' if audit.ai_status == 'done' else 'button-primary' }}" type="submit" {% if audit.ai_status == "running" %}disabled{% endif %}>
+      {{ icon("brand", 17) }}
+      <span>{% if audit.ai_status == "done" %}Jalankan ulang analisis AI{% else %}Jalankan analisis AI{% endif %}</span>
+    </button>
+    {% if not ai_available %}
+    <span class="form-status" role="status">Perintah 'cmd' tidak tersedia pada image ini; tombol akan gagal dengan pesan jelas.</span>
+    {% endif %}
+  </form>
+</section>

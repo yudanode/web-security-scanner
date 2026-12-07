@@ -1,0 +1,40 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Command Code local settings
+.commandcode/
+node_modules/
+npm-debug.log*
+
+# Audit outputs and sensitive evidence
+tools/webaudit/hasil/
+hasil/
+!/hasil/
+/hasil/*
+!/hasil/.gitkeep
+/data/*
+!/data/.gitkeep
+evidence/
+logs/
+
+# Temporary Microsoft Office files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

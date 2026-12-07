@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Status, temuan teknis, dan unduhan laporan audit.</p>
+{% endblock %}
+
+{% block head_extra %}
+<script src="{{ url_for('static', path='/js/htmx.min.js') }}" defer></script>
+{% endblock %}
+
+{% block heading_action %}
+<a class="button button-secondary" href="/audits">{{ icon("history", 17) }}<span>Riwayat Audit</span></a>
+{% endblock %}
+
+{% block content %}
+{% include "partials/audit_status.html" %}
+
+{% if audit.status == "completed" and result %}
+<div class="detail-actions">
+  <a class="button button-primary" href="/audits/{{ audit.id }}/report.docx">{{ icon("download", 18) }}<span>Unduh DOCX</span></a>
+  <a class="button button-secondary" href="/audits/{{ audit.id }}/result.json">{{ icon("download", 18) }}<span>Unduh JSON</span></a>
+  <span class="detail-filename">{{ report_name }}</span>
+  <form method="post" action="/audits/{{ audit.id }}/delete" class="detail-delete" onsubmit="return confirm('Hapus audit ini beserta laporannya?');">
+    <button class="button button-danger" type="submit">Hapus Audit</button>
+  </form>
+</div>
+
+<section class="stats-grid detail-stats" aria-label="Ringkasan hasil audit">
+  <article class="stat-panel">
+    <div class="stat-top"><span>Status HTTP</span><span class="stat-icon">{{ icon("dashboard", 18) }}</span></div>
+    <div class="stat-value">{{ result.status }}</div>
+    <p>{{ result.body_title or "Tanpa judul halaman" }}</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Total temuan</span><span class="stat-icon">{{ icon("warning", 18) }}</span></div>
+    <div class="stat-value">{{ result.summary.total }}</div>
+    <p>Peringkat {{ result.summary.rating }}</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Skor</span><span class="stat-icon">{{ icon("check", 18) }}</span></div>
+    <div class="stat-value">{{ result.summary.score }}</div>
+    <p>Grade {{ result.summary.grade }} dari 100</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Dipindai</span><span class="stat-icon">{{ icon("history", 18) }}</span></div>
+    <div class="stat-value stat-value-small">{{ result.scanned_at.replace("T", " ") }}</div>
+    <p>{{ result.final_url }}</p>
+  </article>
+</section>
+
+<div class="detail-grid">
+  <section class="panel">
+    <div class="panel-heading">
+      <div><h2>Temuan teknis</h2><p>Diurutkan berdasarkan tingkat keparahan.</p></div>
+      <span class="quiet-badge">{{ result.findings|length }} temuan</span>
+    </div>
+    {% if result.findings %}
+    <div class="severity-list">
+      {% for level, label in [("Critical", "Kritis"), ("High", "Tinggi"), ("Medium", "Sedang"), ("Low", "Rendah"), ("Info", "Informasi")] %}
+      <div class="severity-row"><span class="severity-name"><i class="severity-dot {{ level|lower }}"></i>{{ label }}</span><span class="severity-count">{{ result.summary.counts[level] }}</span></div>
+      {% endfor %}
+    </div>
+    <div class="finding-list">
+      {% for finding in result.findings %}
+      <article class="finding">
+        <header class="finding-header">
+          <span class="badge badge-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+          <strong>{{ finding.id }} — {{ finding.title }}</strong>
+          <span class="finding-category">{{ finding.category }}</span>
+        </header>
+        <dl class="finding-fields">
+          <dt>Deskripsi</dt><dd>{{ finding.description }}</dd>
+          <dt>Bukti</dt><dd><code>{{ finding.evidence }}</code></dd>
+          <dt>Dampak</dt><dd>{{ finding.impact }}</dd>
+          <dt>Rekomendasi</dt><dd>{{ finding.remediation }}</dd>
+        </dl>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">{{ icon("check", 22) }}</span>
+      <h3>Tidak ada temuan</h3>
+      <p>Pemeriksaan pasif tidak menemukan masalah pada konfigurasi yang diperiksa.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel">
+    <div class="panel-heading">
+      <div><h2>Detail pemeriksaan</h2><p>Data aktual dari engine WebAudit.</p></div>
+    </div>
+    <div class="side-note-row"><span>Target akhir</span><strong>{{ result.final_url }}</strong></div>
+    <div class="side-note-row"><span>Redirect</span><strong>{{ result.redirect_chain|length }} langkah</strong></div>
+    <div class="side-note-row"><span>TLS</span><strong>{{ result.tls.negotiated or "tidak tersedia" }}</strong></div>
+    <div class="side-note-row"><span>Cookie</span><strong>{{ result.cookies|length }}</strong></div>
+    <div class="side-note-row"><span>Form</span><strong>{{ result.forms|length }}</strong></div>
+    <div class="side-note-row"><span>Path probe</span><strong>{{ result.path_probes|length }}</strong></div>
+    <div class="side-note-row"><span>Periksa path</span><strong>{{ "Diaktifkan" if audit.include_path_probe else "Nonaktif" }}</strong></div>
+
+    {% if result.headers %}
+    <details class="header-details">
+      <summary>Header keamanan ({{ result.headers|length }})</summary>
+      <dl class="kv-list">
+        {% for name, values in result.headers.items() %}
+        <dt>{{ name }}</dt><dd>{{ values|join(", ") }}</dd>
+        {% endfor %}
+      </dl>
+    </details>
+    {% endif %}
+
+    {% if result.positives %}
+    <details class="header-details">
+      <summary>Hal baik ditemukan ({{ result.positives|length }})</summary>
+      <ul class="plain-list">
+        {% for item in result.positives %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </aside>
+</div>
+
+{% include "partials/ai_panel.html" %}
+{% elif audit.status == "failed" %}
+<div class="alert alert-danger">
+  <span class="notice-icon">{{ icon("warning", 18) }}</span>
+  <p>Audit tidak dapat diselesaikan. Periksa pesan kesalahan di atas.</p>
+</div>
+{% endif %}
+{% endblock %}

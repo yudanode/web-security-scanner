@@ -1,0 +1,98 @@
+{% from "macros/icons.html" import icon %}
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>{{ page_title }} · AI-TOOLS</title>
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/site.css') }}">
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body>
+    <div class="app-shell">
+      <button class="sidebar-scrim" type="button" aria-label="Tutup navigasi" data-sidebar-close></button>
+      <aside class="sidebar" id="primary-sidebar" aria-label="Navigasi utama">
+        <a class="brand" href="/" aria-label="AI-TOOLS, Dashboard">
+          <span class="brand-mark">{{ icon("brand", 22) }}</span>
+          <span class="brand-copy">
+            <span class="brand-name">AI-TOOLS</span>
+            <span class="brand-caption">WEB AUDIT PLATFORM</span>
+          </span>
+        </a>
+
+        <div class="sidebar-section-label">Workspace</div>
+        <nav class="primary-nav" aria-label="Navigasi aplikasi">
+          <a class="nav-link{% if active_page == 'dashboard' %} is-active{% endif %}" href="/" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("dashboard") }}</span><span>Dashboard</span>
+          </a>
+          <a class="nav-link{% if active_page == 'new_audit' %} is-active{% endif %}" href="/audits/new" {% if active_page == 'new_audit' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("plus") }}</span><span>Audit Baru</span>
+          </a>
+          <a class="nav-link{% if active_page == 'audit_history' %} is-active{% endif %}" href="/audits" {% if active_page == 'audit_history' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("history") }}</span><span>Riwayat Audit</span>
+          </a>
+          <a class="nav-link{% if active_page == 'reports' %} is-active{% endif %}" href="/reports" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("file") }}</span><span>Laporan</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-section-label secondary-label">Administrasi</div>
+        <nav class="primary-nav" aria-label="Administrasi">
+          <a class="nav-link{% if active_page == 'users' %} is-active{% endif %}" href="/users" {% if active_page == 'users' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("users") }}</span><span>Pengguna</span>
+          </a>
+          <a class="nav-link{% if active_page == 'settings' %} is-active{% endif %}" href="/settings" {% if active_page == 'settings' %}aria-current="page"{% endif %}>
+            <span class="nav-icon">{{ icon("settings") }}</span><span>Pengaturan</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="scanner-state">
+            <span class="state-indicator" aria-hidden="true"></span>
+            <span><strong>Scanner pasif</strong><small>Proteksi SSRF aktif</small></span>
+          </div>
+          <div class="sidebar-version">AI-TOOLS <span>·</span> Lokal</div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu-button" type="button" aria-label="Buka navigasi" aria-controls="primary-sidebar" aria-expanded="false" data-sidebar-toggle>
+            {{ icon("menu") }}
+          </button>
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Workspace</span><span class="breadcrumb-divider">/</span><strong>{{ page_title }}</strong>
+          </div>
+          <div class="topbar-actions">
+            <span class="environment-tag"><span aria-hidden="true"></span> Pratinjau lokal</span>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema terang">
+              <span class="theme-icon theme-icon-sun">{{ icon("sun", 17) }}</span>
+              <span class="theme-icon theme-icon-moon">{{ icon("moon", 17) }}</span>
+              <span class="theme-toggle-label" data-theme-label>Mode terang</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">{% block eyebrow %}Cybersecurity Web Audit Platform{% endblock %}</p>
+              <h1>{{ page_title }}</h1>
+              {% block page_description %}{% endblock %}
+            </div>
+            {% block heading_action %}{% endblock %}
+          </div>
+          {% block content %}{% endblock %}
+        </main>
+
+        <footer class="page-footer">
+          <span>AI-TOOLS</span>
+          <span>Audit pasif · Laporan DOCX/JSON · Retensi 30 hari</span>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Kerangka halaman administrasi pengguna.</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel table-panel">
+  <div class="panel-heading">
+    <div><h2>Pengguna platform</h2><p>Autentikasi dan pengelolaan akun belum diimplementasikan.</p></div>
+    <span class="quiet-badge">Tampilan saja</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="table-empty-cell" colspan="4"><div class="empty-state">
+          <span class="empty-icon">{{ icon("users", 22) }}</span>
+          <h3>Pengguna belum tersedia</h3>
+          <p>Data akun tidak dibuat atau ditampilkan sebagai data demonstrasi.</p>
+        </div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

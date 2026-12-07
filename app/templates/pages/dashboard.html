@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Pantau aktivitas dan kondisi audit dari satu tempat.</p>
+{% endblock %}
+
+{% block heading_action %}
+<a class="button button-primary" href="/audits/new">{{ icon("plus", 18) }}<span>Audit Baru</span></a>
+{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Ringkasan audit">
+  <article class="stat-panel">
+    <div class="stat-top"><span>Total audit</span><span class="stat-icon">{{ icon("file", 18) }}</span></div>
+    <div class="stat-value">{{ stats.total }}</div>
+    <p>Seluruh audit tersimpan</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Sedang berjalan</span><span class="stat-icon">{{ icon("history", 18) }}</span></div>
+    <div class="stat-value">{{ stats.running }}</div>
+    <p>Menunggu atau dalam proses</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Selesai</span><span class="stat-icon">{{ icon("check", 18) }}</span></div>
+    <div class="stat-value">{{ stats.completed }}</div>
+    <p>Hasil dan laporan tersedia</p>
+  </article>
+  <article class="stat-panel">
+    <div class="stat-top"><span>Gagal</span><span class="stat-icon">{{ icon("warning", 18) }}</span></div>
+    <div class="stat-value">{{ stats.failed }}</div>
+    <p>Perlu ditinjau ulang</p>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel severity-panel">
+    <div class="panel-heading">
+      <div><h2>Ringkasan severity</h2><p>Akumulasi temuan dari audit yang selesai</p></div>
+      <span class="quiet-badge">{{ stats.completed }} audit</span>
+    </div>
+    <div class="severity-list">
+      {% for level, label, css in [("Critical", "Kritis", "critical"), ("High", "Tinggi", "high"), ("Medium", "Sedang", "medium"), ("Low", "Rendah", "low"), ("Info", "Informasi", "info")] %}
+      <div class="severity-row"><span class="severity-name"><i class="severity-dot {{ css }}"></i>{{ label }}</span><span class="severity-count">{{ severity_counts[level] }}</span></div>
+      {% endfor %}
+    </div>
+    <p class="panel-footnote">Hanya temuan dari engine; tidak ada angka demonstrasi.</p>
+  </section>
+
+  <section class="panel activity-panel">
+    <div class="panel-heading">
+      <div><h2>Aktivitas audit terbaru</h2><p>Riwayat aktivitas platform</p></div>
+      <a class="text-link" href="/audits">Lihat riwayat {{ icon("arrow", 15) }}</a>
+    </div>
+    {% if audits %}
+    <ul class="activity-list">
+      {% for audit in audits[:6] %}
+      <li>
+        <a class="activity-item" href="/audits/{{ audit.id }}">
+          <span class="activity-main">
+            <strong>{{ audit.target }}</strong>
+            <small>{{ audit.created_at.replace("T", " ") }}</small>
+          </span>
+          <span class="status-pill status-pill-{{ audit.status }}">{{ status_labels[audit.status] }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">{{ icon("history", 22) }}</span>
+      <h3>Belum ada aktivitas</h3>
+      <p>Mulai audit pertama untuk melihat hasil dan riwayat di sini.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

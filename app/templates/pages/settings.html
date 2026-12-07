@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Atur tampilan antarmuka pada browser ini.</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel settings-panel">
+  <div class="panel-heading">
+    <div><h2>Tampilan</h2><p>Pilihan tema disimpan secara lokal di browser.</p></div>
+    <span class="quiet-badge">Preferensi browser</span>
+  </div>
+  <div class="settings-option">
+    <div class="settings-option-copy">
+      <strong>Tema antarmuka</strong>
+      <span>Pilih mode warna yang nyaman digunakan.</span>
+    </div>
+    <div class="theme-choice-group" role="group" aria-label="Pilih tema">
+      <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">
+        {{ icon("sun", 18) }}<span>Terang</span>
+      </button>
+      <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="false">
+        {{ icon("moon", 18) }}<span>Gelap</span>
+      </button>
+    </div>
+  </div>
+  <div class="settings-footnote">
+    <span class="notice-icon">{{ icon("info", 17) }}</span>
+    <p>Saat pertama kali dibuka, tema mengikuti preferensi sistem. Setelah dipilih, pengaturan browser ini digunakan di seluruh halaman.</p>
+  </div>
+</section>
+{% endblock %}

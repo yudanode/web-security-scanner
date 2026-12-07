@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block page_description %}
+<p class="page-description">Laporan yang terkait dengan audit yang dapat Anda akses.</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel table-panel">
+  <div class="panel-heading">
+    <div><h2>Daftar laporan</h2><p>Laporan dibuat dari hasil teknis; AI tidak diperlukan.</p></div>
+    <span class="quiet-badge">{{ audits|length }} laporan</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Nama file</th><th>Target</th><th>Tanggal audit</th><th>Format</th><th>Tindakan</th></tr></thead>
+      <tbody>
+        {% for audit in audits %}
+        <tr>
+          <td class="cell-strong">{{ report_names[audit.id] }}</td>
+          <td>{{ audit.target }}</td>
+          <td>{{ audit.created_at.replace("T", " ") }}</td>
+          <td>DOCX</td>
+          <td class="cell-actions">
+            <a class="text-link" href="/audits/{{ audit.id }}/report.docx">Unduh {{ icon("download", 14) }}</a>
+            <a class="text-link" href="/audits/{{ audit.id }}/result.json">JSON {{ icon("download", 14) }}</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td class="table-empty-cell" colspan="5"><div class="empty-state">
+          <span class="empty-icon">{{ icon("file", 22) }}</span>
+          <h3>Belum ada laporan</h3>
+          <p>Laporan akan tersedia setelah audit selesai.</p>
+        </div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
