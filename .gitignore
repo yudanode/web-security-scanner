@@ -38,3 +38,6 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+AGENTS.md
+PRD.md
